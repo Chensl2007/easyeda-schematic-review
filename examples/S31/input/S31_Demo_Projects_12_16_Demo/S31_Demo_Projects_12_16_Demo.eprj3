@@ -1,0 +1,153 @@
+{
+  "name": "S31_Demo_Projects_12_16_Demo",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-20 14:46:26",
+  "updated_at": "2026-12-20 14:46:26",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "291a9d15e2acd058",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "config": {
+    "defaultSheet": "291a9d15e2acd058",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "profile": {
+    "boards": {
+      "68be64068c3de24b": {
+        "uuid": "68be64068c3de24b",
+        "title": "Board1_1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "e7e65403ce849700": {
+        "uuid": "e7e65403ce849700",
+        "name": "Schematic1_1",
+        "board": "68be64068c3de24b",
+        "source": "",
+        "version": "1797757179901",
+        "updateTime": 1797757179901
+      }
+    },
+    "sheets": {
+      "ddea7481e5d5ba0e": {
+        "uuid": "ddea7481e5d5ba0e",
+        "title": "MCU",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797350035254",
+        "updateTime": 1797757077044
+      },
+      "3b6a5106a8262059": {
+        "uuid": "3b6a5106a8262059",
+        "title": "Display",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 3,
+        "source": "",
+        "version": "1797322961713",
+        "updateTime": 1797757077044
+      },
+      "950f7e07d1dcf576": {
+        "uuid": "950f7e07d1dcf576",
+        "title": "Power",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 5,
+        "source": "",
+        "version": "1797323933248",
+        "updateTime": 1797757077044
+      },
+      "4a98801b5a717a9f": {
+        "uuid": "4a98801b5a717a9f",
+        "title": "Audio",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 5.5,
+        "source": "",
+        "version": "1797401762227",
+        "updateTime": 1797757077044
+      },
+      "eb31a79794ff6680": {
+        "uuid": "eb31a79794ff6680",
+        "title": "USB",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 5.25,
+        "source": "",
+        "version": "1797323885888",
+        "updateTime": 1797757077044
+      },
+      "ef02583d64657190": {
+        "uuid": "ef02583d64657190",
+        "title": "TF_CARD",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 4,
+        "source": "",
+        "version": "1797319471963",
+        "updateTime": 1797757077044
+      },
+      "7653e1fa13ffad7f": {
+        "uuid": "7653e1fa13ffad7f",
+        "title": "MPU",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 7.5,
+        "source": "",
+        "version": "1797757179901",
+        "updateTime": 1797757179901
+      },
+      "156ed16877a3940d": {
+        "uuid": "156ed16877a3940d",
+        "title": "Camera",
+        "schematic_uuid": "e7e65403ce849700",
+        "zIndex": 5.125,
+        "source": "",
+        "version": "1797322870131",
+        "updateTime": 1797757077044
+      }
+    },
+    "pcbs": {
+      "77125de0a3904be8": {
+        "uuid": "77125de0a3904be8",
+        "title": "PCB1_1",
+        "board": "68be64068c3de24b",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797179964902",
+        "updateTime": 1797757077059
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  }
+}
