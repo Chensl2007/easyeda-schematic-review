@@ -1,4 +1,6 @@
-# EasyEDA Review 1.4.1
+# EasyEDA Review 1.4.1 后续开发版
+
+2026-12-31 修改了取证、视图、交付复核及指引，空引脚列表需单独核实。本开发版与 v1.4.1 发布包分开验证。
 
 Copyright © 2026 EasyEDA Review contributors
 

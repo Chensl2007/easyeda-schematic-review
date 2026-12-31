@@ -200,6 +200,8 @@ S31 工程仅供评审练习，保留原始作者和器件来源标识，未按 
 
 [目标验收表](docs/ACCEPTANCE.md) · [v1.4.1 基线与附件校验](docs/BASELINE.md) · [独立复测方法](docs/EVALUATION.md)
 
+本分支中的 Skill 目录包含[空脚表处理改动](docs/REGRESSION.md)。复现 v1.4.1 成绩请用发布附件。开发版测试请记录提交号，勿混用两版脚本及摘要。
+
 目前可公开复现的整板案例为 **S31**。按上面的 Windows 环境说明准备客户端、Python 和本地 Agent。在隔离目录中放入发布运行包和案例的 `input/`，将 [PROMPT.txt](examples/S31/PROMPT.txt) 原文作为运行指令。可在该目录用 PowerShell 执行以下命令复制委托（假设案例解压在当前目录的同级 S31 文件夹）。
 
 ~~~powershell

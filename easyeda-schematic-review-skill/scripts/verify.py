@@ -124,6 +124,9 @@ def run(base, final):
         scope = audit.load(session)["scope"] if session.exists() else None
         data = audit.acquire(folder/"net.json", folder=folder/"pages", scope=scope)
         audit.require(data["snapshot"] == snapshot, "当前证据与快照不符")
+        # 2026-12-31: successful consistency checks cannot clear empty symbols.
+        for ref in data["counts"].get("empty_pins_review", []):
+            errors.append(ref + " 符号脚表为空，须独立确认是否为无电气脚的器件")
         raw = local(base, "report.md").read_bytes()
         text = raw.decode("utf-8-sig")
         audit.require(text.strip(), "报告为空")

@@ -148,6 +148,7 @@ def pages(folder, parts, scope):
     wanted = unique((p["uuid"], p.get("name", p["uuid"])) for p in all_pages
                     if p["parentSchematicUuid"] == scope)
     seen, pins, info = set(), {}, {}
+    empty_instances, populated = {}, set()
     for path in sorted(list(root.glob("sheet_*.json")) + list(root.glob("page_*.json"))):
         obj = unpack(path)
         uid = obj["target"]
@@ -169,7 +170,18 @@ def pages(folder, parts, scope):
                 val = c.get(name)
                 if type(val) is bool and parts[ref].get(key, "").lower() in ("yes","no"):
                     require((parts[ref][key].lower() == "yes") == val, "装配属性冲突 "+ref+" "+key)
-            require(isinstance(c["pins"], list) and c["pins"], "缺脚数据 " + ref)
+            # 2026-12-31: [] can be a mechanical part or a read failure.
+            # Keep its identity for review; never manufacture an NC pin.
+            require(isinstance(c.get("pins"), list), "缺脚数据 " + ref)
+            if not c["pins"]:
+                require(ref not in empty_instances and ref not in populated,
+                        "空脚表与其他实例冲突 " + ref)
+                empty_instances[ref] = dict(uuid=uid, instance=c["id"],
+                                            unit=c.get("subPartName"), symbol=c.get("symbol"),
+                                            footprint=c.get("footprint"))
+                continue
+            require(ref not in empty_instances, "空脚表与其他实例冲突 " + ref)
+            populated.add(ref)
             for p in c["pins"]:
                 num = p.get("number", p.get("pinNumber"))
                 require(isinstance(num, (int, str)) and str(num).strip(), "缺脚号 "+ref)
@@ -180,7 +192,10 @@ def pages(folder, parts, scope):
                                  unit=c.get("subPartName"), name=p.get("name", p.get("pinName")),
                                  primitive=p.get("primitiveId"))
     require(seen == wanted.keys(), "漏页 "+str(sorted(wanted.keys()-seen)))
-    return pins, info, dict(schematic=scope, pages=wanted)
+    identity = dict(schematic=scope, pages=wanted)
+    if empty_instances:
+        identity["empty_pin_instances"] = empty_instances
+    return pins, info, identity
 
 
 FIELDS = ("Value","Name","Manufacturer","Manufacturer Part","PARTTYPE","Supplier Part",
@@ -199,7 +214,9 @@ def facts(raw, pins=None, folder=None, scope=None):
             require(ref in parts and num and (marker is None or type(marker) is bool), "未知脚/NC值 "+pin)
             require(not (marker and pin in members), "NC 同时有网 "+pin)
         require(not (members.keys() - pins.keys()), "独立脚表缺网表成员")
-        require({p.partition("-")[0] for p in pins} == parts.keys(), "元件与独立脚表不闭合")
+        accounted = {p.partition("-")[0] for p in pins}
+        accounted.update(identity.get("empty_pin_instances", {}))
+        require(accounted == parts.keys(), "元件与独立脚表不闭合")
     raw_id = digest([parts, {k:sorted(v) for k,v in nets.items()}])
     counts = dict(parts=len(parts), nets=len(nets), members=len(members),
                   single=[k for k,v in nets.items() if len(v)==1],
@@ -211,6 +228,8 @@ def facts(raw, pins=None, folder=None, scope=None):
         counts.update(pins=len(pins), nc=sum(v is True for v in pins.values()),
                       nc_unknown=[k for k,v in pins.items() if v is None],
                       floating=[k for k,v in pins.items() if v is False and k not in members])
+    if "empty_pin_instances" in identity:
+        counts["empty_pins_review"] = sorted(identity["empty_pin_instances"])
     return dict(snapshot=digest([raw_id,pins,info,identity]), net_id=raw_id,
                 counts=counts, parts=parts, nets=nets, members=members,
                 pins=pins, info=info, identity=identity)
@@ -256,6 +275,8 @@ def table(data):
     yield "仅列当前工程记录。NC 是设计标记，BOM 记录不代表实物装配。"
     if data["pins"] is None:
         yield "仅有网表成员，未连脚和 NC 未覆盖。"
+    for ref in data["counts"].get("empty_pins_review", []):
+        yield "待复核 " + cell(ref) + " 的符号脚表为空，不能认定为机械件或正常。"
     yield "\n快照 "+data["snapshot"]+"\n"
     yield "|页|符号脚|脚名|网络|成员数|NC|Value|Name|厂商料号|C 号|封装|入 BOM|转 PCB|"
     yield "|"+"---|"*13
@@ -279,6 +300,8 @@ def diff(old, new):
         if fields:
             changes[k]=fields
     return dict(parts=changes, connections=delta(old["members"],new["members"]),
+                empty_pin_instances=delta(old["identity"].get("empty_pin_instances", {}),
+                                          new["identity"].get("empty_pin_instances", {})),
                 networks=delta({k:sorted(v) for k,v in old["nets"].items()},
                                {k:sorted(v) for k,v in new["nets"].items()}),
                 nc=delta(old["pins"],new["pins"]) if old["pins"] and new["pins"] else "未比较",
@@ -337,7 +360,9 @@ def drc(data, paths):
     return dict(errors=kinds["error"],warnings=kinds["warning"],info=kinds["info"],
                 runs=records,details=list(seen.values()),consistent=consistent,
                 linked=all(verified),boolean_agrees=bool_ok,
-                needs_review=bool(seen) or not (consistent and all(verified) and bool_ok),
+                empty_pins_review=data["counts"].get("empty_pins_review", []),
+                needs_review=bool(seen or data["counts"].get("empty_pins_review"))
+                             or not (consistent and all(verified) and bool_ok),
                 scope="仅统计已提供明细。时间、规则、覆盖范围和原始证据须另核。")
 
 
@@ -361,19 +386,21 @@ def main():
     require(not a.old_pages or a.diff,"--old-pages 需 --diff")
     require(not a.old_scope or a.old_pages,"--old-scope 需 --old-pages")
     data=acquire(a.netlist, load(a.pins) if a.pins else None,a.pages,a.scope)
+    status=2 if data["counts"].get("empty_pins_review") else 0
     if a.table:
         for line in table(data):
             print(line)
-        return 0
+        return status
     result={k:data[k] for k in ("snapshot","net_id","counts","identity")}
     result["scope"]="工程事实，不能据此判电气合格或放行"
-    status=0
     if a.index:
         result.update(data)
     elif a.show:
         result["selected"]=query(data,a.show)
     elif a.diff:
         old=acquire(a.diff,folder=a.old_pages,scope=a.old_scope)
+        if old["counts"].get("empty_pins_review"):
+            status=2
         result["changes"]=diff(old,data)
     elif a.drc:
         result["drc"]=drc(data,a.drc)

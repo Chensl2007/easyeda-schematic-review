@@ -14,6 +14,10 @@ from passives import cap_text
 def show(d, mode, keys):
     parts, nets, members, info = (d[k] for k in ("parts","nets","members","info"))
     pins = d["pins"]
+    # 2026-12-31: expose unresolved instances even when no endpoint exists.
+    empty = d["identity"].get("empty_pin_instances", {})
+    for ref, row in sorted(empty.items()):
+        print("空脚表待复核", ref, row["uuid"], row["instance"])
     grouped = defaultdict(list)
     for pin in pins:
         grouped[pin.split("-",1)[0]].append(pin)
@@ -64,7 +68,8 @@ def show(d, mode, keys):
         audit.require(keys,"需要查询的对象")
     if mode=="inventory":
         for uid,name in d["identity"]["pages"].items():
-            refs=sorted(set(p.split("-",1)[0] for p,s in info.items() if s["uuid"]==uid))
+            present = {p.split("-",1)[0] for p,s in info.items() if s["uuid"]==uid}
+            refs=sorted(present | {r for r,row in empty.items() if row["uuid"]==uid})
             print("\n",name,uid,"实例位号数",len(refs))
             for r in refs:
                 print(r, attr(r))
