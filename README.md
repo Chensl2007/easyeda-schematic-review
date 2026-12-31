@@ -193,3 +193,17 @@ AI 从目标功能和负载反推供电、信号和时序要求，再沿实际�
 [Skill 源码](easyeda-schematic-review-skill/)采用 [GPL-3.0-only](LICENSE)。分发修改版时请保留适用声明、标明修改及日期，并按同一许可向接收者提供对应源码，详见[许可声明](easyeda-schematic-review-skill/NOTICE.md)。用它审查自己的工程不会因此要求公开工程。
 
 S31 工程仅供评审练习，保留原始作者和器件来源标识，未按 GPL 授权。OSPTEK 自有屏幕资料按[随附许可](examples/S31/input/display/LICENSE)使用，第三方材料保留原有权利。
+
+## 参赛与复现
+
+#嘉立创EDA AI生态热身赛
+
+[目标验收表](docs/ACCEPTANCE.md) · [v1.4.1 基线与附件校验](docs/BASELINE.md) · [独立复测方法](docs/EVALUATION.md)
+
+目前可公开复现的整板案例为 **S31**。按上面的 Windows 环境说明准备客户端、Python 和本地 Agent。在隔离目录中放入发布运行包和案例的 `input/`，将 [PROMPT.txt](examples/S31/PROMPT.txt) 原文作为运行指令。可在该目录用 PowerShell 执行以下命令复制委托（假设案例解压在当前目录的同级 S31 文件夹）。
+
+~~~powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath '..\S31\PROMPT.txt' | Set-Clipboard
+~~~
+
+预期生成首份 `report.md`、原始取证及原件比对记录。参考工程有 8 页、183 件、142 网、676 个符号脚，历史 DRC 有 2 条警告、0 个错误。原件变化列表应为空。按[案例说明](examples/S31/README.md)交卷后评分。测试时不要让模型读取本节或评分资料。
