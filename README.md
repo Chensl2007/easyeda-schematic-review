@@ -6,6 +6,8 @@
 
 **[下载 v1.4.1 运行包（ZIP，约 58 KB）](https://github.com/Chensl2007/easyeda-schematic-review/releases/download/v1.4.1/EasyEDA-Review-1.4.1-GPL.zip)**　·　[查看发布说明](https://github.com/Chensl2007/easyeda-schematic-review/releases/tag/v1.4.1)　·　[反馈问题](https://github.com/Chensl2007/easyeda-schematic-review/issues/new/choose)
 
+[参赛复现](#competition)　·　[目标验收表](docs/ACCEPTANCE.md)
+
 ## 一句话开始审图
 
 在装有嘉立创 EDA 专业版的电脑上，用 Codex 或 WorkBuddy 新建**本地任务**，工作目录选在工程外。把下面的路径换成自己的完整工程文件夹，再发送。
@@ -194,6 +196,8 @@ AI 从目标功能和负载反推供电、信号和时序要求，再沿实际�
 
 S31 工程仅供评审练习，保留原始作者和器件来源标识，未按 GPL 授权。OSPTEK 自有屏幕资料按[随附许可](examples/S31/input/display/LICENSE)使用，第三方材料保留原有权利。
 
+<a name="competition"></a>
+
 ## 参赛与复现
 
 #嘉立创EDA AI生态热身赛
@@ -202,10 +206,24 @@ S31 工程仅供评审练习，保留原始作者和器件来源标识，未按 
 
 本分支中的 Skill 目录包含[空脚表处理改动](docs/REGRESSION.md)。复现 v1.4.1 成绩请用发布附件。开发版测试请记录提交号，勿混用两版脚本及摘要。
 
-目前可公开复现的整板案例为 **S31**。按上面的 Windows 环境说明准备客户端、Python 和本地 Agent。在隔离目录中放入发布运行包和案例的 `input/`，将 [PROMPT.txt](examples/S31/PROMPT.txt) 原文作为运行指令。可在该目录用 PowerShell 执行以下命令复制委托（假设案例解压在当前目录的同级 S31 文件夹）。
+### 案例 01 · S31 整板审查
+
+按上面的 Windows 安装说明准备嘉立创 EDA 专业版桌面客户端、Python 3.8+ 和本地 Agent。本例为故障样板，仅供审图练习，严禁制板、焊接或上电。
+
+从 [v1.4.1 发布页](https://github.com/Chensl2007/easyeda-schematic-review/releases/tag/v1.4.1) 下载运行包和 S31 案例包。先阅读[操作者说明](examples/S31/README.md)。在这两个 ZIP 所在的目录用 PowerShell 执行以下准备命令。不要给受测模型评分包和仓库目录。
 
 ~~~powershell
-Get-Content -Raw -Encoding UTF8 -LiteralPath '..\S31\PROMPT.txt' | Set-Clipboard
+$ErrorActionPreference = 'Stop'
+$root = Join-Path (Get-Location).Path ('S31-' + [guid]::NewGuid())
+$run = Join-Path $root 'workspace'
+New-Item -ItemType Directory -Path $run -Force | Out-Null
+Expand-Archive -LiteralPath '.\S31-Case-1.4.1.zip' -DestinationPath (Join-Path $root 'case')
+Copy-Item -LiteralPath '.\EasyEDA-Review-1.4.1-GPL.zip' -Destination $run
+Copy-Item -LiteralPath (Join-Path $root 'case\S31\input') -Recurse -Destination $run
+Write-Output $run
+Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'case\S31\PROMPT.txt')
 ~~~
+
+**运行审查**　仅在打印出的 `workspace` 文件夹中新建本地 Agent 任务，发送命令输出中的[完整委托](examples/S31/PROMPT.txt)。以上 PowerShell 命令仅准备输入，发送委托才开始模型审查。按需回答实际用途问题，交卷后再单独下载评分包。
 
 预期生成首份 `report.md`、原始取证及原件比对记录。参考工程有 8 页、183 件、142 网、676 个符号脚，历史 DRC 有 2 条警告、0 个错误。原件变化列表应为空。按[案例说明](examples/S31/README.md)交卷后评分。测试时不要让模型读取本节或评分资料。
